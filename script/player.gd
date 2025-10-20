@@ -8,6 +8,10 @@ var overshield: int
 var vida: int
 var equip : loadout
 var tipo : int
+var level: int = 1
+var xp: int = 0
+var xp_to_next_level: int = 100
+var leveled_up: bool = false
 
 @export var speed : int = 200
 @onready var sprite := $AnimatedSprite2D
@@ -34,13 +38,16 @@ func setTtipo(tip: int):
 			agilidade = 20
 			overshield = 8
 			vida = vitalidade * 10  # Vida real baseada na vitalidade
+	
+	level = 1
+	xp = 0
+	xp_to_next_level = 100
 	return 0
 
 func _ready():
-	print("Player _ready() chamado!")
+	# Ready: initialize player visuals and speed
 	if speed == 0 or speed == null:
 		speed = 200  # Garantir um valor válido
-	print("Speed configurado: ", speed)
 	sprite.play("idle")
 
 func _physics_process(_delta):
@@ -75,16 +82,12 @@ func handle_movement():
 		if collider is Enemy and can_battle:
 			# Verificar se o inimigo está visível e ativo
 			if not collider.visible or not collider.process_mode == Node.PROCESS_MODE_INHERIT:
-				print("Inimigo invisível ou inativo, ignorando colisão")
+				# enemy invisible or inactive; ignore collision
 				continue
-			
-			print("Player colidiu com o enemy! Iniciando batalha...")
-			print("Player stats antes da batalha: Vit %d, For %d, Agi %d" % [vitalidade, forca, agilidade])
-			
 			# Verificar se este inimigo já foi derrotado
 			var enemy_id = collider.enemy_id
 			if GameManager.is_enemy_defeated(enemy_id):
-				print("Inimigo já foi derrotado, ignorando colisão")
+				# already defeated
 				continue
 			
 			can_battle = false
@@ -117,8 +120,23 @@ func handle_animation():
 func reset_battle_trigger():
 	can_battle = true
 
+func gain_xp(amount: int):
+	xp += amount
+	# Essential XP update log
+	print("Ganhou %d XP (total %d/%d)" % [amount, xp, xp_to_next_level])
+	if xp >= xp_to_next_level:
+		level_up()
 
-
+func level_up():
+	level += 1
+	xp -= xp_to_next_level
+	xp_to_next_level = int(xp_to_next_level * 1.5)
+	GameManager.player_leveled_up = true
+	# Announce level up (essential)
+	print("LEVEL UP: nível %d (próx %d XP)" % [level, xp_to_next_level])
+	# Restaurar vida ao máximo no level up
+	vida = vitalidade * 10
+	GameManager.update_player_vida(vida)
 
 func trocar_arma(nova_arma: equipamento):
 	if equip.arma != null:
@@ -155,4 +173,3 @@ func ataque_P(agilInimigo : int):
 
 func defesa():
 	overshield += vitalidade * 0.75
-	

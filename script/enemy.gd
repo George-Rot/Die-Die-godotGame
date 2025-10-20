@@ -8,6 +8,7 @@ var direction = Vector2.RIGHT
 var change_timer = 0.0
 var change_interval = 2.0
 var enemy_id: String = ""  # ID único para cada inimigo
+var xp_reward: int = 50 # XP concedido ao derrotar
 
 func _ready():
 	sprite.play("default")
